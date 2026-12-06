@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحسين الصور تلقائيًا</title>
+<meta name="description" content="أداة عربية لتحسين الصور داخل المتصفح: سطوع وتباين وتشبع وحدة وفلاتر وتدوير وتغيير حجم، مع تحسين تلقائي بضغطة واحدة. كل المعالجة محلية على جهازك.">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root{
+    --bg:#0b1020; --bg2:#111830; --card:#151d38; --card2:#1a2342;
+    --text:#f2f4fb; --muted:#9aa6c7; --line:#27315a;
+    --accent:#f5c542; --accent2:#f59e2e;
+    --accent-grad:linear-gradient(135deg,#f5c542,#f59e2e);
+    --danger:#ff6b6b; --ok:#3ddc97;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(245,197,66,.10), transparent 60%),
+      radial-gradient(800px 500px at 10% 110%, rgba(80,120,255,.12), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    color:var(--text); min-height:100vh; line-height:1.6;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+  header{text-align:center;padding:18px 0 8px}
+  .logo{
+    width:64px;height:64px;margin:0 auto 10px;border-radius:18px;
+    background:var(--accent-grad);display:flex;align-items:center;justify-content:center;
+    font-size:32px;box-shadow:0 10px 30px rgba(245,158,46,.35);
+  }
+  h1{margin:4px 0 2px;font-size:1.7rem}
+  .sub{color:var(--muted);margin:0;font-size:.95rem}
+  .card{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin-top:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);
+  }
+  .drop{
+    border:2px dashed var(--line);border-radius:var(--radius);
+    padding:26px 16px;text-align:center;cursor:pointer;transition:.15s;
+    background:rgba(255,255,255,.02);
+  }
+  .drop:hover,.drop.over{border-color:var(--accent);background:rgba(245,197,66,.06)}
+  .drop .big{font-size:2rem;display:block;margin-bottom:6px}
+  .drop p{margin:2px 0;color:var(--muted)}
+  .drop .pick{color:var(--accent);font-weight:700}
+  input[type="file"]{display:none}
+  .fname{color:var(--muted);font-size:.85rem;margin-top:8px;word-break:break-all}
+  .stage{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:820px){.stage{grid-template-columns:1fr 1fr}}
+  .panel{background:#0d1428;border:1px solid var(--line);border-radius:12px;padding:10px}
+  .panel h3{margin:2px 4px 8px;font-size:.95rem;color:var(--muted);font-weight:600}
+  .panel .view{
+    display:flex;align-items:center;justify-content:center;min-height:220px;
+    background:repeating-conic-gradient(#131b33 0% 25%, #10172c 0% 50%) 0 0/22px 22px;
+    border-radius:8px;overflow:hidden;
+  }
+  .panel img,.panel canvas{max-width:100%;max-height:52vh;display:block}
+  .dims{color:var(--muted);font-size:.8rem;margin-top:6px;text-align:center}
+  .controls{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:820px){.controls{grid-template-columns:1fr 1fr}}
+  .group{background:#0d1428;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .group h3{margin:0 0 10px;font-size:.95rem}
+  .row{display:flex;align-items:center;gap:10px;margin:10px 0}
+  .row label{flex:0 0 92px;font-size:.88rem;color:var(--muted)}
+  .row output{flex:0 0 44px;text-align:left;font-size:.85rem;color:var(--accent);font-variant-numeric:tabular-nums}
+  input[type="range"]{flex:1;accent-color:var(--accent);height:28px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  button{
+    font-family:inherit;border:1px solid var(--line);background:#1c2749;color:var(--text);
+    border-radius:10px;padding:9px 14px;cursor:pointer;font-size:.9rem;min-height:42px;transition:.12s;
+  }
+  button:hover{border-color:var(--accent)}
+  button.active{background:var(--accent-grad);color:#231a02;border-color:transparent;font-weight:700}
+  button.primary{background:var(--accent-grad);color:#231a02;border-color:transparent;font-weight:800;font-size:1rem;padding:12px 22px}
+  button.primary:hover{filter:brightness(1.06)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px}
+  .note{color:var(--muted);font-size:.82rem;text-align:center;margin-top:14px}
+  .hidden{display:none!important}
+  .toast{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#1c2749;border:1px solid var(--accent);color:var(--text);
+    padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;
+    max-width:92vw;text-align:center;font-size:.9rem;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:22px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">🖼️</div>
+    <h1>موقع تحسين الصور تلقائيًا</h1>
+    <p class="sub">حسّن صورك بضغطة واحدة أو يدويًا — كل المعالجة تتم محليًا على جهازك، بدون رفع أي صورة.</p>
+  </header>
+
+  <section class="card" aria-label="اختيار الصورة">
+    <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="اختر صورة أو اسحبها هنا">
+      <span class="big" aria-hidden="true">📂</span>
+      <p><span class="pick">اختر صورة</span> من جهازك أو اسحبها وأفلتها هنا</p>
+      <p>JPG · PNG · WebP · GIF — لا تُرفع الصورة لأي خادم</p>
+    </div>
+    <input type="file" accept="image/*" id="imageInput">
+    <div class="fname" id="fileName"></div>
+  </section>
+
+  <section class="card hidden" id="workspace" aria-label="مساحة العمل">
+    <div class="stage">
+      <div class="panel">
+        <h3>قبل (الأصلية)</h3>
+        <div class="view"><img id="originalImg" alt="الصورة الأصلية"></div>
+        <div class="dims" id="origDims"></div>
+      </div>
+      <div class="panel">
+        <h3>بعد (النتيجة)</h3>
+        <div class="view"><canvas id="resultCanvas"></canvas></div>
+        <div class="dims" id="resultDims"></div>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top:16px">
+      <button class="primary" id="improveBtn" onclick="improveImage()">✨ تحسين الصورة</button>
+      <button id="resetBtn" type="button">↩️ إعادة تعيين</button>
+    </div>
+
+    <div class="controls" style="margin-top:14px">
+      <div class="group">
+        <h3>🎚️ التعديلات</h3>
+        <div class="row"><label for="brightness">السطوع</label><input type="range" id="brightness" min="-100" max="100" value="0"><output id="brightnessVal">0</output></div>
+        <div class="row"><label for="contrast">التباين</label><input type="range" id="contrast" min="-100" max="100" value="0"><output id="contrastVal">0</output></div>
+        <div class="row"><label for="saturation">التشبع</label><input type="range" id="saturation" min="-100" max="100" value="0"><output id="saturationVal">0</output></div>
+        <div class="row"><label for="sharpness">الحدة</label><input type="range" id="sharpness" min="0" max="100" value="0"><output id="sharpnessVal">0</output></div>
+        <div class="row"><label for="scaleRange">الحجم ٪</label><input type="range" id="scaleRange" min="10" max="200" value="100"><output id="scaleVal">100٪</output></div>
+      </div>
+      <div class="group">
+        <h3>🎨 الفلاتر والاتجاه</h3>
+        <div class="btns" id="filterBtns" role="group" aria-label="الفلاتر">
+          <button type="button" data-filter="none" class="active">بدون فلتر</button>
+          <button type="button" data-filter="grayscale">أبيض وأسود</button>
+          <button type="button" data-filter="sepia">سيبيا</button>
+          <button type="button" data-filter="invert">عكس الألوان</button>
+          <button type="button" data-filter="warm">دافئ</button>
+          <button type="button" data-filter="cool">بارد</button>
+        </div>
+        <div class="btns" style="margin-top:10px" role="group" aria-label="التدوير والقلب">
+          <button type="button" id="rotateL">⟲ تدوير يسار</button>
+          <button type="button" id="rotateR">⟳ تدوير يمين</button>
+          <button type="button" id="flipH">⇋ قلب أفقي</button>
+          <button type="button" id="flipV">⇅ قلب رأسي</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top:16px">
+      <button class="primary" id="downloadPng" type="button">⬇️ تنزيل PNG</button>
+      <button id="downloadJpg" type="button">⬇️ تنزيل JPG</button>
+    </div>
+    <p class="note">المعاينة مخفّضة الحجم لسرعة التعديل — التنزيل يكون بالحجم الكامل (مع نسبة الحجم المختارة).</p>
+  </section>
+
+  <footer>محسّن الصور — أداة عربية تعمل بالكامل داخل المتصفح وبدون اتصال بعد أول تحميل.</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const el = (id) => document.getElementById(id);
+const PREVIEW_MAX = 1280;
+
+const state = {
+  img: null,            // HTMLImageElement (original)
+  fileBase: "image",
+  rotation: 0,          // 0 | 90 | 180 | 270
+  flipH: false,
+  flipV: false,
+  filter: "none",
+  autoLevels: false,
+};
+
+function toast(msg){
+  const t = el("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function adjustments(){
+  return {
+    brightness: +el("brightness").value,
+    contrast:   +el("contrast").value,
+    saturation: +el("saturation").value,
+    sharpness:  +el("sharpness").value,
+    scale:      +el("scaleRange").value / 100,
+  };
+}
+
+function syncOutputs(){
+  el("brightnessVal").textContent = el("brightness").value;
+  el("contrastVal").textContent   = el("contrast").value;
+  el("saturationVal").textContent = el("saturation").value;
+  el("sharpnessVal").textContent  = el("sharpness").value;
+  el("scaleVal").textContent      = el("scaleRange").value + "٪";
+}
+
+/* ---------- rendering pipeline ---------- */
+
+function drawTransformed(ctx, img, w, h){
+  const rot = ((state.rotation % 360) + 360) % 360;
+  const swap = rot === 90 || rot === 270;
+  const dw = swap ? h : w, dh = swap ? w : h;
+  ctx.save();
+  ctx.translate(dw / 2, dh / 2);
+  ctx.rotate(rot * Math.PI / 180);
+  ctx.scale(state.flipH ? -1 : 1, state.flipV ? -1 : 1);
+  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  ctx.restore();
+  return { w: dw, h: dh };
+}
+
+function applyPixelOps(data, adj){
+  const b = adj.brightness * 2.55;                       // -255..255
+  const c = adj.contrast;                                 // -100..100
+  const cFactor = (259 * (c * 2.55 + 255)) / (255 * (259 - c * 2.55));
+  const s = adj.saturation / 100;                         // -1..1
+  const filter = state.filter;
+  const d = data.data;
+
+  // auto levels: per-channel histogram stretch with 1% clipping
+  let lo = [0,0,0], hi = [255,255,255];
+  if (state.autoLevels){
+    const hist = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)];
+    for (let i = 0; i < d.length; i += 4){
+      hist[0][d[i]]++; hist[1][d[i+1]]++; hist[2][d[i+2]]++;
+    }
+    const total = d.length / 4, clip = total * 0.01;
+    for (let ch = 0; ch < 3; ch++){
+      let acc = 0, l = 0, h = 255;
+      while (l < 255 && acc + hist[ch][l] <= clip){ acc += hist[ch][l]; l++; }
+      acc = 0;
+      while (h > 0 && acc + hist[ch][h] <= clip){ acc += hist[ch][h]; h--; }
+      if (h > l){ lo[ch] = l; hi[ch] = h; }
+    }
+  }
+
+  for (let i = 0; i < d.length; i += 4){
+    let r = d[i], g = d[i+1], bl = d[i+2];
+
+    if (state.autoLevels){
+      r  = (r  - lo[0]) * 255 / (hi[0] - lo[0]);
+      g  = (g  - lo[1]) * 255 / (hi[1] - lo[1]);
+      bl = (bl - lo[2]) * 255 / (hi[2] - lo[2]);
+    }
+
+    // brightness + contrast
+    r  = cFactor * (r  + b - 128) + 128;
+    g  = cFactor * (g  + b - 128) + 128;
+    bl = cFactor * (bl + b - 128) + 128;
+
+    // saturation (mix with luminance)
+    if (s !== 0){
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+      r  = lum + (r  - lum) * (1 + s);
+      g  = lum + (g  - lum) * (1 + s);
+      bl = lum + (bl - lum) * (1 + s);
+    }
+
+    // filters
+    if (filter === "grayscale"){
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+      r = g = bl = lum;
+    } else if (filter === "sepia"){
+      const nr = 0.393 * r + 0.769 * g + 0.189 * bl;
+      const ng = 0.349 * r + 0.686 * g + 0.168 * bl;
+      const nb = 0.272 * r + 0.534 * g + 0.131 * bl;
+      r = nr; g = ng; bl = nb;
+    } else if (filter === "invert"){
+      r = 255 - r; g = 255 - g; bl = 255 - bl;
+    } else if (filter === "warm"){
+      r *= 1.08; g *= 1.02; bl *= 0.90;
+    } else if (filter === "cool"){
+      r *= 0.92; g *= 1.00; bl *= 1.10;
+    }
+
+    d[i]   = r  < 0 ? 0 : r  > 255 ? 255 : r;
+    d[i+1] = g  < 0 ? 0 : g  > 255 ? 255 : g;
+    d[i+2] = bl < 0 ? 0 : bl > 255 ? 255 : bl;
+  }
+}
+
+function applySharpen(ctx, w, h, amount){
+  if (amount <= 0) return;
+  const k = amount / 100;
+  const src = ctx.getImageData(0, 0, w, h);
+  const out = ctx.createImageData(w, h);
+  const s = src.data, o = out.data;
+  const idx = (x, y) => (y * w + x) * 4;
+  for (let y = 0; y < h; y++){
+    for (let x = 0; x < w; x++){
+      const i = idx(x, y);
+      const xm = Math.max(x - 1, 0), xp = Math.min(x + 1, w - 1);
+      const ym = Math.max(y - 1, 0), yp = Math.min(y + 1, h - 1);
+      for (let ch = 0; ch < 3; ch++){
+        const v = s[i+ch] * (1 + 4 * k)
+          - k * (s[idx(xm,y)+ch] + s[idx(xp,y)+ch] + s[idx(x,ym)+ch] + s[idx(x,yp)+ch]);
+        o[i+ch] = v < 0 ? 0 : v > 255 ? 255 : v;
+      }
+      o[i+3] = s[i+3];
+    }
+  }
+  ctx.putImageData(out, 0, 0);
+}
+
+function renderTo(canvas, maxDim){
+  if (!state.img) return null;
+  const adj = adjustments();
+  const img = state.img;
+  let w = Math.round(img.naturalWidth * adj.scale);
+  let h = Math.round(img.naturalHeight * adj.scale);
+  if (maxDim && Math.max(w, h) > maxDim){
+    const f = maxDim / Math.max(w, h);
+    w = Math.max(1, Math.round(w * f));
+    h = Math.max(1, Math.round(h * f));
+  }
+  const rot = ((state.rotation % 360) + 360) % 360;
+  const swap = rot === 90 || rot === 270;
+  canvas.width = swap ? h : w;
+  canvas.height = swap ? w : h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  drawTransformed(ctx, img, w, h);
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  applyPixelOps(data, adj);
+  ctx.putImageData(data, 0, 0);
+  applySharpen(ctx, canvas.width, canvas.height, adj.sharpness);
+  return { w: canvas.width, h: canvas.height };
+}
+
+let renderQueued = false;
+function renderPreview(){
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => {
+    renderQueued = false;
+    const size = renderTo(el("resultCanvas"), PREVIEW_MAX);
+    if (size) el("resultDims").textContent = size.w + " × " + size.h + " (معاينة)";
+  });
+}
+
+/* ---------- actions ---------- */
+
+// The snippet's button: one-click automatic improvement.
+function improveImage(){
+  if (!state.img){ toast("اختر صورة أولًا"); return; }
+  state.autoLevels = true;
+  el("saturation").value = 15;
+  el("sharpness").value = 30;
+  syncOutputs();
+  renderPreview();
+  toast("تم التحسين التلقائي ✨");
+}
+
+function resetAll(){
+  state.rotation = 0; state.flipH = false; state.flipV = false;
+  state.filter = "none"; state.autoLevels = false;
+  el("brightness").value = 0; el("contrast").value = 0;
+  el("saturation").value = 0; el("sharpness").value = 0;
+  el("scaleRange").value = 100;
+  document.querySelectorAll("#filterBtns button").forEach(btn =>
+    btn.classList.toggle("active", btn.dataset.filter === "none"));
+  syncOutputs();
+  renderPreview();
+  toast("تمت إعادة التعيين");
+}
+
+function download(type){
+  if (!state.img){ toast("اختر صورة أولًا"); return; }
+  const canvas = document.createElement("canvas");
+  const size = renderTo(canvas, 0);
+  if (!size) return;
+  const mime = type === "jpg" ? "image/jpeg" : "image/png";
+  canvas.toBlob((blob) => {
+    if (!blob){ toast("تعذّر إنشاء الملف"); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = state.fileBase + "-improved." + (type === "jpg" ? "jpg" : "png");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("تم تنزيل الصورة ⬇️");
+  }, mime, 0.92);
+}
+
+/* ---------- loading ---------- */
+
+function loadFile(file){
+  if (!file) return;
+  if (!file.type.startsWith("image/")){ toast("الملف المختار ليس صورة"); return; }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    state.img = img;
+    state.fileBase = (file.name || "image").replace(/\.[^.]+$/, "") || "image";
+    el("fileName").textContent = file.name + " — " + (file.size / 1024).toFixed(0) + " KB";
+    el("originalImg").src = url;
+    el("origDims").textContent = img.naturalWidth + " × " + img.naturalHeight;
+    el("workspace").classList.remove("hidden");
+    resetAll();
+    el("workspace").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast("تعذّر قراءة الصورة"); };
+  img.src = url;
+}
+
+/* ---------- wiring ---------- */
+
+el("imageInput").addEventListener("change", (e) => loadFile(e.target.files[0]));
+el("dropZone").addEventListener("click", () => el("imageInput").click());
+el("dropZone").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " "){ e.preventDefault(); el("imageInput").click(); }
+});
+["dragenter","dragover"].forEach(ev => el("dropZone").addEventListener(ev, (e) => {
+  e.preventDefault(); el("dropZone").classList.add("over");
+}));
+["dragleave","drop"].forEach(ev => el("dropZone").addEventListener(ev, (e) => {
+  e.preventDefault(); el("dropZone").classList.remove("over");
+}));
+el("dropZone").addEventListener("drop", (e) => loadFile(e.dataTransfer.files[0]));
+document.addEventListener("dragover", (e) => e.preventDefault());
+document.addEventListener("drop", (e) => e.preventDefault());
+
+["brightness","contrast","saturation","sharpness","scaleRange"].forEach(id =>
+  el(id).addEventListener("input", () => { syncOutputs(); renderPreview(); }));
+
+el("filterBtns").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-filter]");
+  if (!btn) return;
+  state.filter = btn.dataset.filter;
+  document.querySelectorAll("#filterBtns button").forEach(b =>
+    b.classList.toggle("active", b === btn));
+  renderPreview();
+});
+
+el("rotateL").addEventListener("click", () => { state.rotation -= 90; renderPreview(); });
+el("rotateR").addEventListener("click", () => { state.rotation += 90; renderPreview(); });
+el("flipH").addEventListener("click", () => { state.flipH = !state.flipH; renderPreview(); });
+el("flipV").addEventListener("click", () => { state.flipV = !state.flipV; renderPreview(); });
+el("resetBtn").addEventListener("click", resetAll);
+el("downloadPng").addEventListener("click", () => download("png"));
+el("downloadJpg").addEventListener("click", () => download("jpg"));
+
+syncOutputs();
+
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
