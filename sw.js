@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "mo-image-improver-v2";
+const CACHE = "mo-image-improver-v3";
 const PREFIX = 'mo-';
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
 const ASSETS = [
@@ -40,3 +40,7 @@ self.addEventListener("fetch", (event) => {
     })
   );
 });
+
+
+/* update: activate the new SW immediately so fixes reach installed clients */
+self.addEventListener("install", function () { self.skipWaiting(); });
