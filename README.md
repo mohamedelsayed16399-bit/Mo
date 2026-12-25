@@ -23,3 +23,11 @@
 ---
 
 A browser-based Arabic image-improvement tool: one-click auto-enhance (auto levels + saturation + sharpening), manual brightness/contrast/saturation/sharpness/resize, filters, rotate/flip, before/after preview, and PNG/JPEG download. 100% local processing, works offline as a PWA.
+
+<!-- muse-loop:2026-12-25_0329 -->
+## ملاحظات تطوير (حلقة محاكاة ثابتة 2026-12-19)
+
+- لا دومينات خارجية ظاهرة في نصوص المشروع (فحص ثابت).
+- يوجد service worker (`sw.js`) بذاكرة كاش وإرجاع `index.html` عند انقطاع النت للتنقل (offline fallback)، ورد 504 نصي لطلبات الملفات غير المخزنة بدل إرجاع HTML لها.
+- هذه الملاحظات من فحص نصي ثابت (static) في حلقة التطوير المستمر، وليست اختبار تشغيل.
+<!-- /muse-loop -->

@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "mo-image-improver-v3";
+const CACHE = "mo-image-improver-v4";
 const PREFIX = 'mo-';
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
 const ASSETS = [
@@ -36,7 +36,7 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE).then((cache) => cache.put(event.request, copy));
         }
         return response;
-      }).catch(() => caches.match("index.html"));
+      }).catch(() => event.request.mode === "navigate" ? caches.match("index.html") : new Response("offline", { status: 504, headers: { "Content-Type": "text/plain; charset=utf-8" } }));
     })
   );
 });
