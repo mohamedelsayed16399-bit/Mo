@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "mo-image-improver-v4";
+const CACHE = "mo-image-improver-v4-6f86629d";
 const PREFIX = 'mo-';
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
 const ASSETS = [
